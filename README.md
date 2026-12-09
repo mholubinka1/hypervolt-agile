@@ -163,12 +163,15 @@ pre-commit run --all-files # manual run
 
 ### CI/CD
 
-Every push and pull request builds a Docker image on a self-hosted ARM64 runner:
+CI runs on GitHub-hosted ARM64 runners (`ubuntu-24.04-arm`). Every push runs the quality checks and builds the Docker image:
 
-- `feature/*` branches → `:dev` tag.
-- `main` → `:latest` tag.
+- Other branches build the image without publishing it.
+- `main` publishes the `:latest` tag, in merge order.
+- A manual run of `ci-arm64.yml` on `main` (`gh workflow run ci-arm64.yml --ref main`) republishes `:latest` without a code change.
 
 [Watchtower](https://containrrr.dev/watchtower/) picks up `:latest` and redeploys automatically.
+
+See [ADR 0024](.agent-docs/adr/0024-ci-moves-to-github-hosted-arm-runners.md).
 
 ---
 

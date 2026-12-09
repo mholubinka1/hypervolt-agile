@@ -25,7 +25,8 @@ still unconditional (`push: true`, `branches: ['**']`) — any push by a repo co
 branch publishes an image to Docker Hub, pre-existing behaviour this pass didn't touch. That's
 a separate, non-fork-related concern from the exposure this ADR addresses (it requires push
 access to this repo, which a fork PR alone never grants) and is left as a future cleanup if it
-ever becomes a problem.
+ever becomes a problem. (Closed by [ADR 0024](0024-ci-moves-to-github-hosted-arm-runners.md):
+only `main` publishes, and CI no longer runs on a self-hosted runner.)
 
 **Post-merge verification**: confirmed on a real PR against `main` after this change merged
 (PR #64) — `ci-arm64.yml`/`ci-checks.yml` did not run on the `pull_request` event, and the
