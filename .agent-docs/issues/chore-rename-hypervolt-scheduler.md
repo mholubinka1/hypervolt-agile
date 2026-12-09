@@ -53,6 +53,6 @@ The project metadata, lockfile, README and Docker image are named `hypervolt-oct
 
 ### Acceptance criteria
 
-- [ ] Given pyproject, uv.lock, README, CI workflow and compose image, when read, then they name hypervolt-octopus-scheduler and the README describes Agile and Go.
+- [x] Given pyproject, uv.lock, README, CI workflow and compose image, when read, then they name hypervolt-octopus-scheduler and the README describes Agile and Go.
 
 ---

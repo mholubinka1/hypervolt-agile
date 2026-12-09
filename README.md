@@ -1,6 +1,6 @@
-# hypervolt-agile
+# hypervolt-octopus-scheduler
 
-Charges your EV during the cheapest Octopus Agile windows by pushing a live schedule to your Hypervolt charger.
+Charges your EV during the cheapest Octopus Agile or Go windows by pushing a live schedule to your Hypervolt charger.
 
 ---
 
@@ -39,7 +39,7 @@ hypervolt:
   password: yourpassword
 schedule:
   poll_every_secs: 10 # scheduler run interval, in seconds (2-3600)
-  update_every_mins: 30 # Agile price refetch interval, in minutes (1-1440)
+  update_every_mins: 30 # Octopus price refetch interval, in minutes (1-1440)
   total_charge_duration: 3 # target charge duration, in hours (0-24)
   price_limit_incl_vat: 30 # ultimate ceiling, in p/kWh inc. VAT (1-100; 0 defers fully to a threshold extension, see Extensions)
 # log_file: /logs/hypervolt-scheduler.log # omit to log to console only
@@ -130,7 +130,7 @@ Custom LED colour maps (`led.custom_themes`) are **baked into the image** from `
 
 For LED theme extensions or Behaviour Providers, see [Extensions](#extensions).
 
-The container pulls `mholubinka1/hypervolt-agile:latest` from Docker Hub, restarts on failure, and writes rotating logs to the directory mounted at `/logs`.
+The container pulls `mholubinka1/hypervolt-octopus-scheduler:latest` from Docker Hub, restarts on failure, and writes rotating logs to the directory mounted at `/logs`.
 
 The published image is ARM64-only (Raspberry Pi–class hosts). Build from `Dockerfile` for another architecture.
 
