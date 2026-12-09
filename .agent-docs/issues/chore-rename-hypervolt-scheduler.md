@@ -1,3 +1,5 @@
+> Work complete — PR ready to merge.
+
 # Issues: chore-rename-hypervolt-scheduler
 
 ## Logs and client say Octopus, not Agile
