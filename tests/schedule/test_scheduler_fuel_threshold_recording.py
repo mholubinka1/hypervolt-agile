@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from common.extensions import ExtensionWrapper
 from common.model import Price
-from octopus.client import AgileClient
+from octopus.client import OctopusClient
 from schedule import Scheduler
 from schedule.fuel_threshold_recorder import FuelThresholdRecorder
 from schedule.threshold_policy import EffectiveLimit
@@ -45,7 +45,7 @@ def _config(price_limit_incl_vat: float) -> AppConfig:
     )
 
 
-def _agile_client() -> Mock:
+def _octopus_client() -> Mock:
     _start = datetime.now(tz=_UTC)
     _prices = [
         Price(
@@ -54,7 +54,7 @@ def _agile_client() -> Mock:
             valid_to=_start + timedelta(minutes=30),
         )
     ]
-    _client = Mock(spec=AgileClient)
+    _client = Mock(spec=OctopusClient)
     _client.get_upcoming_prices = AsyncMock(return_value=_prices)
     return _client
 
@@ -104,7 +104,7 @@ def _scheduler_with_provider(
     engine: Engine, provider: object, static_limit: float
 ) -> Scheduler:
     return Scheduler(
-        _agile_client(),
+        _octopus_client(),
         _config(price_limit_incl_vat=static_limit),
         threshold_provider=ExtensionWrapper(
             name="fuel", provider=provider, kind="charging threshold"
@@ -306,7 +306,7 @@ async def test_a_schedule_rebuild_with_no_due_interval_writes_no_row(
 
 
 async def test_scheduler_without_a_recorder_still_builds_the_schedule() -> None:
-    scheduler = Scheduler(_agile_client(), _config(price_limit_incl_vat=100))
+    scheduler = Scheduler(_octopus_client(), _config(price_limit_incl_vat=100))
 
     scheduler.invalidate()
     await scheduler.update()
@@ -319,7 +319,7 @@ async def test_scheduler_with_a_recorder_but_no_threshold_provider_records_nothi
 ):
     engine = _in_memory_database()
     scheduler = Scheduler(
-        _agile_client(),
+        _octopus_client(),
         _config(price_limit_incl_vat=100),
         fuel_threshold_recorder=FuelThresholdRecorder(
             engine, clock=lambda: _RECORDED_AT
@@ -351,7 +351,7 @@ async def test_scheduler_still_builds_the_schedule_and_hides_the_password_when_t
 ) -> None:
     _password = "s3cret-db-pw"
     scheduler = Scheduler(
-        _agile_client(),
+        _octopus_client(),
         _config(price_limit_incl_vat=100),
         threshold_provider=ExtensionWrapper(
             name="fuel",
@@ -382,7 +382,7 @@ async def test_scheduler_warns_and_carries_on_when_the_database_hangs(
         raise RuntimeError("released")
 
     scheduler = Scheduler(
-        _agile_client(),
+        _octopus_client(),
         _config(price_limit_incl_vat=100),
         threshold_provider=ExtensionWrapper(
             name="fuel",
@@ -562,7 +562,7 @@ async def test_an_unexpected_failure_in_the_record_step_does_not_escape_update(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     scheduler = Scheduler(
-        _agile_client(),
+        _octopus_client(),
         _config(price_limit_incl_vat=100),
         threshold_provider=ExtensionWrapper(
             name="fuel",

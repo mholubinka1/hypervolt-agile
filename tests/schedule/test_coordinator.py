@@ -15,7 +15,7 @@ from hypervolt.led import (
     load_custom_effect,
 )
 from hypervolt.model import ActivationMode, LockStatus, ReleaseState
-from octopus.client import AgileClient
+from octopus.client import OctopusClient
 from saints_fc import SaintsFcExtension
 from schedule import Scheduler
 from schedule.coordinator import ScheduleCoordinator
@@ -625,10 +625,10 @@ async def test_run_applies_led_state_even_when_schedule_cannot_be_pushed() -> No
         is_charging=True,
     )
 
-    agile_client = Mock(spec=AgileClient)
-    agile_client.get_upcoming_prices = AsyncMock(return_value=[])
+    octopus_client = Mock(spec=OctopusClient)
+    octopus_client.get_upcoming_prices = AsyncMock(return_value=[])
     scheduler = Scheduler(
-        agile_client=agile_client, config=_config(LedConfig(enabled=True))
+        octopus_client=octopus_client, config=_config(LedConfig(enabled=True))
     )
 
     coordinator = ScheduleCoordinator(
@@ -666,10 +666,10 @@ def _plugged_in_coordinator(
         activation_mode=activation_mode,
     )
 
-    agile_client = Mock(spec=AgileClient)
-    agile_client.get_upcoming_prices = AsyncMock(return_value=[])
+    octopus_client = Mock(spec=OctopusClient)
+    octopus_client.get_upcoming_prices = AsyncMock(return_value=[])
     scheduler = Scheduler(
-        agile_client=agile_client,
+        octopus_client=octopus_client,
         config=_config(LedConfig(enabled=True)),
         threshold_provider=threshold_provider,
         fuel_threshold_recorder=fuel_threshold_recorder,

@@ -18,7 +18,7 @@ from hypervolt.led import (
     load_custom_themes_for_config,
     load_extensions,
 )
-from octopus.client import AgileClient
+from octopus.client import OctopusClient
 from octopus.postcode import is_valid_postcode
 from schedule import Scheduler
 from schedule.behaviour import load_threshold_extension
@@ -44,7 +44,7 @@ def parse_args() -> Namespace:
 
 
 async def _require_extensions_dir(
-    args: Namespace, agile_client: AgileClient, config_key: str
+    args: Namespace, octopus_client: OctopusClient, config_key: str
 ) -> Path:
     # Shared by every extension kind (LED, threshold, ...) that needs
     # --extensions-dir -- each kind is independently optional in config.yml,
@@ -53,7 +53,7 @@ async def _require_extensions_dir(
         logger.critical(
             f"{config_key} is configured in config.yml but --extensions-dir was not provided."
         )
-        await agile_client.close()
+        await octopus_client.close()
         sys.exit(1)
     return Path(args.extensions_dir)
 
@@ -73,15 +73,15 @@ async def main() -> None:
     if app_config.log_file:
         configure_file_logging(app_config.log_file, app_config.log_level)
 
-    agile_client = await AgileClient.create(
+    octopus_client = await OctopusClient.create(
         api_key=app_config.octopus.api_key,
         account_number=app_config.octopus.account_number,
     )
-    if not await is_valid_postcode(agile_client.postcode):
+    if not await is_valid_postcode(octopus_client.postcode):
         logger.critical(
-            f"Invalid GB postcode {agile_client.postcode}, cannot safely determine timezone."
+            f"Invalid GB postcode {octopus_client.postcode}, cannot safely determine timezone."
         )
-        await agile_client.close()
+        await octopus_client.close()
         sys.exit(1)
 
     custom_themes = load_custom_themes_for_config(app_config.led, THEMES_DIR)
@@ -90,14 +90,14 @@ async def main() -> None:
     extensions: list[ExtensionWrapper] = []
     if app_config.led and app_config.led.enabled and app_config.led.extensions:
         _extensions_dir = await _require_extensions_dir(
-            args, agile_client, "led.extensions"
+            args, octopus_client, "led.extensions"
         )
         extensions = await load_extensions(app_config.led.extensions, _extensions_dir)
 
     threshold_provider: GenericExtensionWrapper | None = None
     if app_config.extensions and app_config.extensions.threshold:
         _extensions_dir = await _require_extensions_dir(
-            args, agile_client, "extensions.threshold"
+            args, octopus_client, "extensions.threshold"
         )
         threshold_provider = await load_threshold_extension(
             app_config.extensions.threshold,
@@ -111,7 +111,7 @@ async def main() -> None:
         await fuel_threshold_recorder.prepare()
 
     scheduler = Scheduler(
-        agile_client,
+        octopus_client,
         app_config,
         threshold_provider=threshold_provider,
         fuel_threshold_recorder=fuel_threshold_recorder,
@@ -144,9 +144,9 @@ async def main() -> None:
         )
     finally:
         try:
-            await agile_client.close()
+            await octopus_client.close()
         except Exception:
-            logger.exception("Error closing Agile client.")
+            logger.exception("Error closing Octopus client.")
         try:
             await coordinator.close()
         except Exception:

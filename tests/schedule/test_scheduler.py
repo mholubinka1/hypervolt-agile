@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from common.extensions import ExtensionWrapper
 from common.model import Price
-from octopus.client import AgileClient
+from octopus.client import OctopusClient
 from schedule import Scheduler
 
 from config import (
@@ -62,8 +62,8 @@ def _half_hour_price(value_exc_vat: float, slot_index: int, start: datetime) -> 
     )
 
 
-def _agile_client(prices: list[Price]) -> Mock:
-    _client = Mock(spec=AgileClient)
+def _octopus_client(prices: list[Price]) -> Mock:
+    _client = Mock(spec=OctopusClient)
     _client.get_upcoming_prices = AsyncMock(return_value=prices)
     return _client
 
@@ -105,7 +105,7 @@ async def test_scheduler_uses_the_static_limit_when_no_threshold_provider_is_con
     _now = datetime.now(tz=_UTC)
     prices = [_half_hour_price(50, 0, _now)]  # 50p exc VAT -- under a 100p limit
     scheduler = Scheduler(
-        _agile_client(prices),
+        _octopus_client(prices),
         _config(price_limit_incl_vat=100),
     )
 
@@ -135,7 +135,7 @@ async def test_scheduler_falls_back_to_the_static_limit_when_the_threshold_provi
         kind="charging threshold",
     )
     scheduler = Scheduler(
-        _agile_client(prices),
+        _octopus_client(prices),
         _config(price_limit_incl_vat=100),
         threshold_provider=threshold_provider,
     )
@@ -164,7 +164,7 @@ async def test_scheduler_logs_the_computed_threshold_to_two_decimal_places_on_re
         kind="charging threshold",
     )
     scheduler = Scheduler(
-        _agile_client(prices),
+        _octopus_client(prices),
         _config(price_limit_incl_vat=100),
         threshold_provider=threshold_provider,
     )
@@ -185,7 +185,7 @@ async def test_scheduler_refreshes_the_threshold_on_the_next_new_prices_rebuild_
     # would pass every other test in this file silently.
     _now = datetime.now(tz=_UTC)
     _later = _now + timedelta(hours=2)
-    _client = Mock(spec=AgileClient)
+    _client = Mock(spec=OctopusClient)
     _client.get_upcoming_prices = AsyncMock(
         side_effect=[
             [_half_hour_price(50, 0, _now)],
@@ -222,7 +222,7 @@ async def test_scheduler_logs_the_computed_threshold_on_a_new_prices_rebuild_too
     # test in this file silently.
     _now = datetime.now(tz=_UTC)
     _later = _now + timedelta(hours=2)
-    _client = Mock(spec=AgileClient)
+    _client = Mock(spec=OctopusClient)
     _client.get_upcoming_prices = AsyncMock(
         side_effect=[
             [_half_hour_price(50, 0, _now)],
@@ -255,7 +255,7 @@ async def test_scheduler_retries_on_the_next_new_prices_cycle_after_a_cold_start
     # commit _time_until when the effective limit is None (cold start) --
     # otherwise an unchanged price horizon on the next cycle looks identical
     # to the one already "seen", so the method returns via the
-    # "Agile prices unchanged" short-circuit before ever asking the
+    # "Octopus prices unchanged" short-circuit before ever asking the
     # threshold provider again, leaving the car unscheduled indefinitely
     # even once the extension has a usable value.
     _now = datetime.now(tz=_UTC)
@@ -266,7 +266,7 @@ async def test_scheduler_retries_on_the_next_new_prices_cycle_after_a_cold_start
         kind="charging threshold",
     )
     scheduler = Scheduler(
-        _agile_client(prices),  # same prices returned on every call
+        _octopus_client(prices),  # same prices returned on every call
         _config_with_threshold_extension(price_limit_incl_vat=0),
         threshold_provider=threshold_provider,
     )
@@ -298,7 +298,7 @@ async def test_scheduler_skips_the_rebuild_when_the_static_limit_is_zero_and_no_
         kind="charging threshold",
     )
     scheduler = Scheduler(
-        _agile_client(prices),
+        _octopus_client(prices),
         _config_with_threshold_extension(price_limit_incl_vat=0),
         threshold_provider=threshold_provider,
     )
@@ -331,7 +331,7 @@ async def test_scheduler_correctly_converts_the_dynamic_thresholds_incl_vat_penc
         kind="charging threshold",
     )
     scheduler = Scheduler(
-        _agile_client(prices),
+        _octopus_client(prices),
         _config(price_limit_incl_vat=100),
         threshold_provider=threshold_provider,
     )
@@ -351,7 +351,7 @@ async def test_scheduler_uses_the_replug_specific_success_log_prefix(
     # source/value substring, not the prefix) would still pass silently.
     _now = datetime.now(tz=_UTC)
     scheduler = Scheduler(
-        _agile_client([_half_hour_price(50, 0, _now)]),
+        _octopus_client([_half_hour_price(50, 0, _now)]),
         _config(price_limit_incl_vat=100),
     )
 
@@ -370,7 +370,7 @@ async def test_scheduler_uses_the_new_prices_specific_success_log_prefix(
     # Mirrors the replug test above for the other trigger's prefix.
     _now = datetime.now(tz=_UTC)
     scheduler = Scheduler(
-        _agile_client([_half_hour_price(50, 0, _now)]),
+        _octopus_client([_half_hour_price(50, 0, _now)]),
         _config(price_limit_incl_vat=100),
     )
 
@@ -388,17 +388,17 @@ async def test_scheduler_warns_with_the_replug_specific_wording_when_no_prices_a
 ) -> None:
     # no_prices_warning is another per-trigger string threaded through the
     # shared _rebuild -- same swap risk as success_log_prefix above.
-    scheduler = Scheduler(_agile_client([]), _config(price_limit_incl_vat=100))
+    scheduler = Scheduler(_octopus_client([]), _config(price_limit_incl_vat=100))
 
     with caplog.at_level(logging.WARNING):
         await scheduler._rebuild_on_replug()
 
     assert any(
-        "No Agile prices returned. Skipping schedule rebuild." in r.message
+        "No Octopus prices returned. Skipping schedule rebuild." in r.message
         for r in caplog.records
     )
     assert not any(
-        "No Agile prices returned. Skipping schedule update." in r.message
+        "No Octopus prices returned. Skipping schedule update." in r.message
         for r in caplog.records
     )
 
@@ -406,17 +406,17 @@ async def test_scheduler_warns_with_the_replug_specific_wording_when_no_prices_a
 async def test_scheduler_warns_with_the_new_prices_specific_wording_when_no_prices_are_returned(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    scheduler = Scheduler(_agile_client([]), _config(price_limit_incl_vat=100))
+    scheduler = Scheduler(_octopus_client([]), _config(price_limit_incl_vat=100))
 
     with caplog.at_level(logging.WARNING):
         await scheduler._rebuild_on_new_prices()
 
     assert any(
-        "No Agile prices returned. Skipping schedule update." in r.message
+        "No Octopus prices returned. Skipping schedule update." in r.message
         for r in caplog.records
     )
     assert not any(
-        "No Agile prices returned. Skipping schedule rebuild." in r.message
+        "No Octopus prices returned. Skipping schedule rebuild." in r.message
         for r in caplog.records
     )
 
@@ -428,7 +428,7 @@ async def test_scheduler_warns_with_the_replug_specific_wording_when_no_threshol
     # the shared _rebuild -- same swap risk as the other three.
     _now = datetime.now(tz=_UTC)
     scheduler = Scheduler(
-        _agile_client([_half_hour_price(50, 0, _now)]),
+        _octopus_client([_half_hour_price(50, 0, _now)]),
         _config_with_threshold_extension(price_limit_incl_vat=0),
     )
 
@@ -451,7 +451,7 @@ async def test_scheduler_warns_with_the_new_prices_specific_wording_when_no_thre
 ) -> None:
     _now = datetime.now(tz=_UTC)
     scheduler = Scheduler(
-        _agile_client([_half_hour_price(50, 0, _now)]),
+        _octopus_client([_half_hour_price(50, 0, _now)]),
         _config_with_threshold_extension(price_limit_incl_vat=0),
     )
 
@@ -474,7 +474,7 @@ async def test_scheduler_logs_the_replug_specific_exception_message_on_failure(
 ) -> None:
     # exception_message is the fourth per-trigger string threaded through
     # the shared _rebuild's try/except -- same swap risk as the others.
-    _client = Mock(spec=AgileClient)
+    _client = Mock(spec=OctopusClient)
     _client.get_upcoming_prices = AsyncMock(side_effect=RuntimeError("boom"))
     scheduler = Scheduler(_client, _config(price_limit_incl_vat=100))
 
@@ -493,7 +493,7 @@ async def test_scheduler_logs_the_replug_specific_exception_message_on_failure(
 async def test_scheduler_logs_the_new_prices_specific_exception_message_on_failure(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    _client = Mock(spec=AgileClient)
+    _client = Mock(spec=OctopusClient)
     _client.get_upcoming_prices = AsyncMock(side_effect=RuntimeError("boom"))
     scheduler = Scheduler(_client, _config(price_limit_incl_vat=100))
 

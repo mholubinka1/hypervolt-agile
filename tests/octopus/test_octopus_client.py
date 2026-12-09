@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 import httpx
 import pytest
 from common.exceptions import APIError
-from octopus.client import AgileClient
+from octopus.client import OctopusClient
 
 _GO_TARIFF = "E-1R-GO-VAR-22-10-14-C"
 _PREVIOUS_AGILE_TARIFF = "E-1R-AGILE-24-10-01-C"
@@ -88,8 +88,8 @@ class _OctopusApi:
         return httpx.Response(200, json=self._account)
 
 
-async def _connect(api: _OctopusApi) -> AgileClient:
-    _client = AgileClient("api-key", "A-1234ABCD")
+async def _connect(api: _OctopusApi) -> OctopusClient:
+    _client = OctopusClient("api-key", "A-1234ABCD")
     await _client.close()
     _client._client = httpx.AsyncClient(transport=httpx.MockTransport(api.handle))
     await _client._get_active_tariff()
@@ -237,3 +237,22 @@ async def test_go_prices_come_back_soonest_first_so_ties_favour_the_nearer_night
     _prices = await _client.get_upcoming_prices()
 
     assert [p.valid_from for p in _prices] == [_tonight, _tomorrow_night]
+
+
+async def test_failed_price_fetch_names_octopus_prices_whatever_the_tariff(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("common.decorator.asyncio.sleep", AsyncMock())
+    _client = await _connect(_OctopusApi(_GO_TARIFF))
+    _client._client = httpx.AsyncClient(
+        transport=httpx.MockTransport(
+            lambda request: (
+                httpx.Response(200, json={"unexpected": "shape"})
+                if request.url.path.endswith("/standard-unit-rates/")
+                else httpx.Response(200, json=_account(_GO_TARIFF))
+            )
+        )
+    )
+
+    with pytest.raises(APIError, match="Failed to fetch upcoming Octopus prices"):
+        await _client.get_upcoming_prices()

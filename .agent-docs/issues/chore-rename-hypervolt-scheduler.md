@@ -14,9 +14,9 @@ Every log line and error message that talks about prices or the price client say
 
 ### Acceptance criteria
 
-- [ ] Given the scheduler gets no prices on replug/new-prices, when it skips, then it warns 'No Octopus prices returned. Skipping schedule rebuild./update.'
-- [ ] Given the Octopus API fails while fetching prices, when the client fetches, then it raises APIError naming 'Octopus prices'.
-- [ ] Given the codebase, when searched for AgileClient/agile_client/'Agile prices'/'Agile client' outside tariff-prefix logic, then nothing is found.
+- [x] Given the scheduler gets no prices on replug/new-prices, when it skips, then it warns 'No Octopus prices returned. Skipping schedule rebuild./update.'
+- [x] Given the Octopus API fails while fetching prices, when the client fetches, then it raises APIError naming 'Octopus prices'.
+- [x] Given the codebase, when searched for AgileClient/agile_client/'Agile prices'/'Agile client' outside tariff-prefix logic, then nothing is found.
 
 ---
 

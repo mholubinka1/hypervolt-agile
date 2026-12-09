@@ -10,7 +10,7 @@ from common.constants import APP_NAME, ELECTRICITY_VAT_RATE, TIMEZONE
 from common.extensions import ExtensionWrapper
 from common.logging import config
 from common.model import ChargeSession, Price
-from octopus.client import AgileClient
+from octopus.client import OctopusClient
 from schedule.builder import ScheduleBuilder
 from schedule.fuel_threshold_recorder import FuelThresholdRecorder
 from schedule.threshold_policy import ThresholdPolicy
@@ -39,7 +39,7 @@ class _RebuildTrigger:
     once an effective limit is confirmed available. The new-prices trigger
     needs this: its own `prepare` compares the fetched price horizon
     against `_time_until` to decide whether to even attempt a rebuild, so
-    writing `_time_until`/`_agile_prices` any earlier would make a skipped
+    writing `_time_until`/`_octopus_prices` any earlier would make a skipped
     cycle (e.g. a cold start with no limit yet) look identical to "already
     seen" on the next call, permanently suppressing the retry (PR #168).
     The replug trigger has no such self-referential pre-check -- it always
@@ -63,12 +63,12 @@ class _RebuildTrigger:
 class Scheduler:
     def __init__(
         self,
-        agile_client: AgileClient,
+        octopus_client: OctopusClient,
         config: AppConfig,
         threshold_provider: ExtensionWrapper | None = None,
         fuel_threshold_recorder: FuelThresholdRecorder | None = None,
     ) -> None:
-        self._agile_client = agile_client
+        self._octopus_client = octopus_client
         self._timezone = TIMEZONE
         self._update_freq = config.schedule.frequency
         self._threshold_provider = threshold_provider
@@ -79,7 +79,7 @@ class Scheduler:
             limit_exc_vat=config.schedule.limit / ELECTRICITY_VAT_RATE,
         )
 
-        self._agile_prices: list[Price] = []
+        self._octopus_prices: list[Price] = []
         self._time_until: datetime = datetime.now(ZoneInfo("UTC"))
         self._last_schedule_update: datetime | None = None
         self._last_schedule_verify: datetime | None = None
@@ -161,7 +161,7 @@ class Scheduler:
         def _prepare(new_prices: list[Price]) -> list[Price]:
             # No "has anything changed" pre-check here -- a replug always
             # rebuilds while invalidated, regardless of the price horizon.
-            self._agile_prices = new_prices
+            self._octopus_prices = new_prices
             self._time_until = max(price.valid_to for price in new_prices)
             self._last_schedule_update = _now
             return [p for p in new_prices if p.valid_to > _now]
@@ -171,7 +171,7 @@ class Scheduler:
 
         await self._rebuild(
             _RebuildTrigger(
-                no_prices_warning="No Agile prices returned. Skipping schedule rebuild.",
+                no_prices_warning="No Octopus prices returned. Skipping schedule rebuild.",
                 no_threshold_warning=(
                     "price_limit_incl_vat is 0 and the threshold extension has "
                     "no fresh or cached value yet. Skipping schedule rebuild on "
@@ -193,27 +193,27 @@ class Scheduler:
             # notion of "unchanged".
             _new_time_until = max(price.valid_to for price in new_prices)
             if not _new_time_until > self._time_until:
-                logger.debug("Agile prices unchanged.")
+                logger.debug("Octopus prices unchanged.")
                 return None
             logger.info(
-                f"New Agile prices received: {len(new_prices)} periods, "
+                f"New Octopus prices received: {len(new_prices)} periods, "
                 f"valid until {_new_time_until}."
             )
             return new_prices
 
         def _commit(new_prices: list[Price]) -> None:
-            # _agile_prices / _time_until are deliberately not committed
+            # _octopus_prices / _time_until are deliberately not committed
             # until a limit is actually available -- otherwise a cold-start
             # skip (limit is None) would still advance them, making an
             # unchanged price horizon on the next cycle look identical to
             # the one just "seen" and short-circuit above before ever
             # asking the threshold provider again (Copilot review, PR #168).
-            self._agile_prices = new_prices
+            self._octopus_prices = new_prices
             self._time_until = max(price.valid_to for price in new_prices)
 
         await self._rebuild(
             _RebuildTrigger(
-                no_prices_warning="No Agile prices returned. Skipping schedule update.",
+                no_prices_warning="No Octopus prices returned. Skipping schedule update.",
                 no_threshold_warning=(
                     "price_limit_incl_vat is 0 and the threshold extension has "
                     "no fresh or cached value yet. Skipping schedule update "
@@ -229,7 +229,7 @@ class Scheduler:
 
     async def _rebuild(self, trigger: _RebuildTrigger) -> None:
         try:
-            _new_prices = await self._agile_client.get_upcoming_prices()
+            _new_prices = await self._octopus_client.get_upcoming_prices()
             if not _new_prices:
                 logger.warning(trigger.no_prices_warning)
                 return
