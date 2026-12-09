@@ -48,3 +48,11 @@ Log lines and error messages talk about **Octopus prices** and the **Octopus cli
 ## Further Notes
 
 Between merge and Pi cutover, CI pushes only the new image, so the Pi's Watchtower stops seeing updates for the old one; the cutover follows straight after merge. Check the new Docker Hub repository's visibility after the first push.
+
+Cutover order, so two schedulers never drive the charger at once:
+
+1. Wait for CI to publish `hypervolt-octopus-scheduler:latest`.
+2. Stop and remove the old `hypervolt-agile-scheduler` container.
+3. Move the bind-mount directory to `.../containers/hypervolt-scheduler/` and rename the config's `log_file`.
+4. Update the `pi-desktop` compose (service, container, image, bind-mount paths), then `docker compose pull hypervolt-scheduler` and `docker compose up -d --remove-orphans hypervolt-scheduler`.
+5. Confirm only `hypervolt-scheduler` runs and its log shows `Starting hypervolt-scheduler.`

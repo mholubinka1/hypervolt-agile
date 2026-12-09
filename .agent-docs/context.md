@@ -9,7 +9,7 @@ Electricity unit prices published by Octopus Energy for the account's active tar
 _Avoid_: Agile prices (when the tariff could be Go), tariff rates, unit rates
 
 **Agile prices**:
-Half-hourly electricity unit prices published by Octopus Energy for the Agile tariff; the app fetches these as the raw input to schedule building.
+Octopus prices for the Agile tariff, published as half-hourly slots.
 _Avoid_: tariff rates, unit rates
 
 **Go prices**:
