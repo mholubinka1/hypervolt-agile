@@ -20,7 +20,7 @@ Log lines and error messages talk about **Octopus prices** and the **Octopus cli
 ## Implementation Decisions
 
 - **Octopus client module**: `AgileClient` is renamed `OctopusClient`. Its log and exception messages ("Fetching … prices", "Retrieved … price periods", "Failed to fetch upcoming … prices", "Failed to fetch next page of upcoming … prices") say "Octopus" instead of "Agile". The supported-product prefixes (`AGILE-`, `GO-`) and the "Only compatible with Agile and Go tariffs" message stay: they name real tariffs.
-- **Scheduler module** and **coordinator module**: the injected client parameter and attributes (`agile_client`, `_agile_client`, `_agile_prices`) become `octopus_client`, `_octopus_client`, `_octopus_prices`. Warning, debug and info messages ("No … prices returned", "… prices unchanged", "New … prices received") say "Octopus prices".
+- **Scheduler module** (and the coordinator tests that build it): the injected client parameter and attributes (`agile_client`, `_agile_client`, `_agile_prices`) become `octopus_client`, `_octopus_client`, `_octopus_prices`. Warning, debug and info messages ("No … prices returned", "… prices unchanged", "New … prices received") say "Octopus prices".
 - **Main entry point**: "Error closing Agile client." becomes "Error closing Octopus client."; local variable renamed.
 - **Schedule builder**: the half-hourly comment refers to Octopus prices.
 - **Constants**: `APP_NAME` becomes `hypervolt-scheduler`. It is the shared logger name and the name in the startup log line. Shipped extensions import `APP_NAME` by name, so the Pi's bind-mounted extension files need no change.
@@ -52,7 +52,7 @@ Between merge and Pi cutover, CI pushes only the new image, so the Pi's Watchtow
 Cutover order, so two schedulers never drive the charger at once:
 
 1. Wait for CI to publish `hypervolt-octopus-scheduler:latest`.
-2. Stop and remove the old `hypervolt-agile-scheduler` container.
+2. Confirm `docker pull mholubinka1/hypervolt-octopus-scheduler:latest` works on the Pi (the new Docker Hub repository may be created private), then stop and remove the old `hypervolt-agile-scheduler` container.
 3. Move the bind-mount directory to `.../containers/hypervolt-scheduler/` and rename the config's `log_file`.
 4. Update the `pi-desktop` compose (service, container, image, bind-mount paths), then `docker compose pull hypervolt-scheduler` and `docker compose up -d --remove-orphans hypervolt-scheduler`.
 5. Confirm only `hypervolt-scheduler` runs and its log shows `Starting hypervolt-scheduler.`
