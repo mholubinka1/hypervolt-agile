@@ -1,4 +1,4 @@
-APP_NAME = "hypervolt-agile-scheduler"
+APP_NAME = "hypervolt-scheduler"
 LOG_LEVEL = "INFO"
 FILE_LOG_LEVEL = "INFO"
 LOG_MAX_BYTES = 10 * 1024 * 1024

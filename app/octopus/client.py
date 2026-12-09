@@ -29,7 +29,7 @@ class Product:
     valid_to: datetime | None
 
 
-class AgileClient:
+class OctopusClient:
     _api_key: str
     _account_number: str
     _base_url: str = "https://api.octopus.energy/v1/"
@@ -47,7 +47,7 @@ class AgileClient:
         self._active_tariff = ""
 
     @classmethod
-    async def create(cls, api_key: str, account_number: str) -> AgileClient:
+    async def create(cls, api_key: str, account_number: str) -> OctopusClient:
         instance = cls(api_key, account_number)
         await instance._get_active_tariff()
         return instance
@@ -189,7 +189,7 @@ class AgileClient:
             "period_to": _period_to.isoformat().replace("+00:00", "Z"),
         }
         logger.debug(
-            f"Fetching Agile prices from {_period_from.isoformat()} to {_period_to.isoformat()}."
+            f"Fetching Octopus prices from {_period_from.isoformat()} to {_period_to.isoformat()}."
         )
         try:
             _response = await self._client.get(
@@ -217,14 +217,14 @@ class AgileClient:
                 )
                 _page_remaining = bool(_next)
 
-            logger.debug(f"Retrieved {len(_prices)} Agile price periods.")
+            logger.debug(f"Retrieved {len(_prices)} Octopus price periods.")
             return self._soonest_first(_prices)
 
         except Exception as e:
             if _response and _response.status_code != 200:
                 _response_json = _response.json()
                 raise APIError(_response_json)
-            raise APIError(f"Failed to fetch upcoming Agile prices: {e}.") from e
+            raise APIError(f"Failed to fetch upcoming Octopus prices: {e}.") from e
 
     @retry()
     async def _get_next_price_page(self, url: str) -> tuple[str | None, httpx.Response]:
@@ -239,5 +239,5 @@ class AgileClient:
                 _response_json = _response.json()
                 raise APIError(_response_json)
             raise APIError(
-                f"Failed to fetch next page of upcoming Agile prices: {e}."
+                f"Failed to fetch next page of upcoming Octopus prices: {e}."
             ) from e

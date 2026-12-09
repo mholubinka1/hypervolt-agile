@@ -1,11 +1,15 @@
-# hypervolt-agile
+# hypervolt-octopus-scheduler
 
 A scheduler that reads Octopus Agile or Go electricity prices and pushes a live charging schedule to a Hypervolt EV charger, so the car charges during the cheapest windows.
 
 ## Language
 
+**Octopus prices**:
+Electricity unit prices published by Octopus Energy for the account's active tariff (Agile or Go), used as the raw input to schedule building.
+_Avoid_: Agile prices (when the tariff could be Go), tariff rates, unit rates
+
 **Agile prices**:
-Half-hourly electricity unit prices published by Octopus Energy for the Agile tariff; the app fetches these as the raw input to schedule building.
+Octopus prices for the Agile tariff, published as half-hourly slots.
 _Avoid_: tariff rates, unit rates
 
 **Go prices**:
@@ -25,7 +29,7 @@ A contiguous window of one or more merged charging periods, with a start/end tim
 _Avoid_: window, slot, charge window
 
 **Schedule**:
-The ordered set of charge sessions currently pushed to the charger; rebuilt each update cycle from the latest Agile prices.
+The ordered set of charge sessions currently pushed to the charger; rebuilt each update cycle from the latest Octopus prices.
 _Avoid_: plan, timetable
 
 **Poll cycle**:
@@ -113,8 +117,9 @@ _Avoid_: threshold log, price history
 
 ## Boundaries
 
-**Octopus client**:
-Talks to the Octopus Energy API to fetch Agile prices and resolve the account's timezone from postcode.
+**Octopus client** (`OctopusClient`):
+Talks to the Octopus Energy API to fetch Octopus prices and resolve the account's timezone from postcode.
+_Avoid_: Agile client
 
 **Hypervolt client**:
 Talks to the Hypervolt charger over REST and WebSocket to read state and push schedules/lock commands.

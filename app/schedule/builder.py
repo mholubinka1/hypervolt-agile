@@ -15,7 +15,7 @@ logger: Logger = getLogger(APP_NAME)
 
 class ScheduleBuilder:
     def __init__(self, duration_hrs: float, limit_exc_vat: float) -> None:
-        _periods = duration_hrs * 2  # Agile prices are half-hourly
+        _periods = duration_hrs * 2  # Octopus prices are half-hourly
         self._charging_periods = (
             round(_periods)
             if math.isclose(_periods, round(_periods), abs_tol=1e-9)

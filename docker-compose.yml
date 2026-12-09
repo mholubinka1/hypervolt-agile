@@ -1,7 +1,7 @@
 services:
-  hypervolt-agile-scheduler:
-    container_name: hypervolt-agile-scheduler
-    image: mholubinka1/hypervolt-agile:latest
+  hypervolt-scheduler:
+    container_name: hypervolt-scheduler
+    image: mholubinka1/hypervolt-octopus-scheduler:latest
     pull_policy: always
     labels:
       - "com.centurylinklabs.watchtower.enable=true"

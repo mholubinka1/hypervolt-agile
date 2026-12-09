@@ -10,7 +10,7 @@ jobs:
     runs-on: [ ARM64 ]
     env:
       DOCKER_REGISTRY: docker.io
-      DOCKER_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/hypervolt-agile
+      DOCKER_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/hypervolt-octopus-scheduler
       DOCKER_TARGET_PLATFORM: linux/arm/arm64
     steps:
       - name: Checkout
