@@ -1,37 +1,59 @@
-name: Docker Build/Publish Image - ARMv7
+name: Docker Build/Publish Image - ARM64
 
 on:
   push:
     branches-ignore:
       - 'dependabot/**'
+  # Publishes :latest from main without a code change (first hosted build, base-image
+  # rebuilds). On any other branch it builds without pushing.
+  workflow_dispatch:
+
+# Main runs are keyed on the commit and never cancelled, so every merge builds; the wait
+# step below orders their pushes. Superseded runs on other branches are cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   ARM64_App_Image_Build_and_Push:
-    runs-on: [ ARM64 ]
+    runs-on: ubuntu-24.04-arm
     env:
       DOCKER_REGISTRY: docker.io
-      DOCKER_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/hypervolt-octopus-scheduler
-      DOCKER_TARGET_PLATFORM: linux/arm/arm64
+      DOCKER_IMAGE_TAG: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/hypervolt-octopus-scheduler:latest
+      PUBLISH: >-
+        ${{ github.ref == 'refs/heads/main'
+        && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Prepare
-        if: success()
-        id: prepare
-        run: |
-          echo "docker_platform=${DOCKER_TARGET_PLATFORM}" >> $GITHUB_OUTPUT
-          echo "docker_image=${DOCKER_REGISTRY}/${DOCKER_IMAGE}" >> $GITHUB_OUTPUT
-          echo "version=${GITHUB_RUN_NUMBER}" >> $GITHUB_OUTPUT
+      - name: Docker Build
+        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4
+        with:
+          max_attempts: 3
+          retry_wait_seconds: 15
+          timeout_minutes: 10
+          # Builds from the already-checked-out local context (.), not a remote git#sha
+          # fetch — docker/build-push-action's default remote-fetch behaviour was a prior
+          # source of CI failures. Do not revert to a remote git context.
+          command: |
+            docker build --tag "$DOCKER_IMAGE_TAG" .
 
-      - name: Docker info
-        run: |
-          docker version
-          docker info
-          docker ps
+      - name: Wait for older main runs to finish
+        if: env.PUBLISH == 'true'
+        timeout-minutes: 35
+        run: bash .github/scripts/wait_for_older_main_runs.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_FILE: ci-arm64.yml
+          MAX_WAIT_SECONDS: 1800
 
       - name: Docker Login
-        if: success()
+        if: env.PUBLISH == 'true'
         uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -43,25 +65,12 @@ jobs:
           command: |
             echo "$DOCKERHUB_TOKEN" | docker login "$DOCKER_REGISTRY" -u "$DOCKERHUB_USERNAME" --password-stdin
 
-      - name: Get Docker Image Tag
-        if: success()
-        id: tag
-        shell: bash
-        run: |
-          branchName=${{ github.ref_name }}
-          if [ $branchName != 'main' ]; then image_tag='dev'; else image_tag='latest'; fi
-          echo "tag=$(echo $image_tag)" >> $GITHUB_OUTPUT
-
-      - name: Docker Build and Push
+      - name: Docker Push
+        if: env.PUBLISH == 'true'
         uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4
-        env:
-          DOCKER_IMAGE_TAG: ${{ steps.prepare.outputs.docker_image }}:${{ steps.tag.outputs.tag }}
         with:
           max_attempts: 3
           retry_wait_seconds: 15
           timeout_minutes: 5
-          # Builds from the already-checked-out local context (.), not a remote git#sha
-          # fetch — docker/build-push-action's default remote-fetch behaviour was a prior
-          # source of CI failures. Do not revert to a remote git context.
           command: |
-            docker buildx build --push --tag "$DOCKER_IMAGE_TAG" .
+            docker push "$DOCKER_IMAGE_TAG"

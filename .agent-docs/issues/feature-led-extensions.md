@@ -2,7 +2,7 @@
 
 > Work complete — PR ready to merge.
 
-## Add the LED theme extension framework — [#86](https://github.com/mholubinka1/hypervolt-agile/issues/86)
+## Add the LED theme extension framework — [#86](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/86)
 
 **Blocked by**: None
 
@@ -54,9 +54,9 @@ honestly await each extension's `resolve()` (ADR 0008). Wired into `ScheduleCoor
 
 ---
 
-## Ship the saints_fc reference extension — [#87](https://github.com/mholubinka1/hypervolt-agile/issues/87)
+## Ship the saints_fc reference extension — [#87](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/87)
 
-**Blocked by**: [#86](https://github.com/mholubinka1/hypervolt-agile/issues/86)
+**Blocked by**: [#86](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/86)
 
 **User stories**: 1
 
