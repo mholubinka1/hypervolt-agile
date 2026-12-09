@@ -2,7 +2,7 @@
 
 > Work complete — PR ready to merge.
 
-## Make uv.lock the single dependency lockfile of record — [#155](https://github.com/mholubinka1/hypervolt-agile/issues/155)
+## Make uv.lock the single dependency lockfile of record — [#155](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/155)
 
 **Blocked by**: None
 

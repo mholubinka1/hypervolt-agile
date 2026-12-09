@@ -2,7 +2,7 @@
 
 # Issues: bugfix-saints-fc-thesportsdb
 
-## Switch saints_fc from football-data.org to TheSportsDB — [#89](https://github.com/mholubinka1/hypervolt-agile/issues/89)
+## Switch saints_fc from football-data.org to TheSportsDB — [#89](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/89)
 
 **Blocked by**: None
 
@@ -50,7 +50,7 @@ found broken — and treats today as a match day if either response contains an 
 
 ---
 
-## Switch saints_fc to fixed-time daily polling — [#91](https://github.com/mholubinka1/hypervolt-agile/issues/91)
+## Switch saints_fc to fixed-time daily polling — [#91](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/91)
 
 **Blocked by**: Switch saints_fc from football-data.org to TheSportsDB (#89)
 

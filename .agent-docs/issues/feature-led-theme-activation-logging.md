@@ -2,7 +2,7 @@
 
 > Work complete — PR ready to merge.
 
-## Resolved LED theme carries an `active_until` — [#149](https://github.com/mholubinka1/hypervolt-agile/issues/149)
+## Resolved LED theme carries an `active_until` — [#149](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/149)
 
 **Blocked by**: None
 
@@ -44,9 +44,9 @@ is never read for display or wire state. ADR 0020 records the decision.
 
 ---
 
-## Coordinator logs LED theme activation, deactivation and swaps — [#150](https://github.com/mholubinka1/hypervolt-agile/issues/150)
+## Coordinator logs LED theme activation, deactivation and swaps — [#150](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/150)
 
-**Blocked by**: [#149](https://github.com/mholubinka1/hypervolt-agile/issues/149)
+**Blocked by**: [#149](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/149)
 
 **User stories**: 1, 2, 3, 4, 5, 6
 

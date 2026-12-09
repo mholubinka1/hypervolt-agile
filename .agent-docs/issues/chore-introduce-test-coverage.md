@@ -2,7 +2,7 @@
 
 > Work complete — PR ready to merge.
 
-## Test infrastructure and seeded pure-logic coverage — [#78](https://github.com/mholubinka1/hypervolt-agile/issues/78)
+## Test infrastructure and seeded pure-logic coverage — [#78](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/78)
 
 **Blocked by**: None
 
@@ -33,9 +33,9 @@ positives on test code — mypy can't resolve `app`-rooted imports in isolation,
 
 ---
 
-## CI coverage-diff gate — [#79](https://github.com/mholubinka1/hypervolt-agile/issues/79)
+## CI coverage-diff gate — [#79](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/79)
 
-**Blocked by**: [#78](https://github.com/mholubinka1/hypervolt-agile/issues/78)
+**Blocked by**: [#78](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/78)
 
 **User stories**: 2, 3
 

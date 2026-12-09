@@ -2,7 +2,7 @@
 
 > Work complete — PR ready to merge.
 
-## Load and apply a custom YAML theme during its date window — [#82](https://github.com/mholubinka1/hypervolt-agile/issues/82)
+## Load and apply a custom YAML theme during its date window — [#82](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/82)
 
 **Blocked by**: None
 
@@ -62,9 +62,9 @@ re-read every cycle.
 
 ---
 
-## Ship five ready-made custom theme files — [#83](https://github.com/mholubinka1/hypervolt-agile/issues/83)
+## Ship five ready-made custom theme files — [#83](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/83)
 
-**Blocked by**: [#82](https://github.com/mholubinka1/hypervolt-agile/issues/82)
+**Blocked by**: [#82](https://github.com/mholubinka1/hypervolt-octopus-scheduler/issues/82)
 
 **User stories**: 1
 
