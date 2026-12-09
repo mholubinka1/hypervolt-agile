@@ -42,7 +42,7 @@ schedule:
   update_every_mins: 30 # Agile price refetch interval, in minutes (1-1440)
   total_charge_duration: 3 # target charge duration, in hours (0-24)
   price_limit_incl_vat: 30 # ultimate ceiling, in p/kWh inc. VAT (1-100; 0 defers fully to a threshold extension, see Extensions)
-# log_file: /logs/hypervolt-agile-scheduler.log # omit to log to console only
+# log_file: /logs/hypervolt-scheduler.log # omit to log to console only
 # log_level: INFO
 ```
 

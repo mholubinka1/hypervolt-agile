@@ -34,8 +34,8 @@ The service's shared logger and startup log line use the name `hypervolt-schedul
 
 ### Acceptance criteria
 
-- [ ] Given the scheduler logs a warning, when the record is captured, then it comes from the 'hypervolt-scheduler' logger.
-- [ ] Given the reference compose file and log_file examples, when read, then they name container hypervolt-scheduler and /logs/hypervolt-scheduler.log.
+- [x] Given the scheduler logs a warning, when the record is captured, then it comes from the 'hypervolt-scheduler' logger.
+- [x] Given the reference compose file and log_file examples, when read, then they name container hypervolt-scheduler and /logs/hypervolt-scheduler.log.
 
 ---
 

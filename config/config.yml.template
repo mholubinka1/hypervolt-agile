@@ -53,5 +53,5 @@ schedule:
 #   user: energy-monitor             # Required -- needs CREATE and INSERT on the database below.
 #   password: your-database-password # Required -- keep this file's permissions restricted; it's a real secret. Quote it if it looks like a number (YAML would otherwise read `12.50` as 12.5).
 #   name: home_monitoring            # Required -- database (schema) name; it must already exist. Use the one your Grafana MySQL data source reads, or the dashboard's fuel panels will show no rows.
-# log_file: /logs/hypervolt-agile-scheduler.log   # Omit to log to console only. In Docker, /logs is bind-mounted from whatever host directory you chose for logs -- see this repo's README.
+# log_file: /logs/hypervolt-scheduler.log   # Omit to log to console only. In Docker, /logs is bind-mounted from whatever host directory you chose for logs -- see this repo's README.
 # log_level: INFO                # Console log level (default: INFO). File log level is always INFO.

@@ -421,6 +421,19 @@ async def test_scheduler_warns_with_the_new_prices_specific_wording_when_no_pric
     )
 
 
+async def test_scheduler_warnings_are_logged_under_the_hypervolt_scheduler_service_name(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    scheduler = Scheduler(_octopus_client([]), _config(price_limit_incl_vat=100))
+
+    with caplog.at_level(logging.WARNING):
+        await scheduler._rebuild_on_new_prices()
+
+    assert [
+        r.name for r in caplog.records if "No Octopus prices returned." in r.message
+    ] == ["hypervolt-scheduler"]
+
+
 async def test_scheduler_warns_with_the_replug_specific_wording_when_no_threshold_value_is_available(
     caplog: pytest.LogCaptureFixture,
 ) -> None:

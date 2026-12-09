@@ -1,6 +1,6 @@
 services:
-  hypervolt-agile-scheduler:
-    container_name: hypervolt-agile-scheduler
+  hypervolt-scheduler:
+    container_name: hypervolt-scheduler
     image: mholubinka1/hypervolt-agile:latest
     pull_policy: always
     labels:
